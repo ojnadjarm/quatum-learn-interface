@@ -1,0 +1,11 @@
+/* Self-hosted fonts — no Google Fonts CDN, must work offline / file://.
+   @fontsource packages bundle the woff2 files into node_modules; Vite copies
+   them into dist/ at build time. Only the weights PLAN.md locks are imported. */
+
+/* Orbitron — headings only (700 + 900) */
+@import "@fontsource/orbitron/700.css";
+@import "@fontsource/orbitron/900.css";
+
+/* JetBrains Mono — body, data, code (400 + 500) */
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";

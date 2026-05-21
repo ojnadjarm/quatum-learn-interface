@@ -1,0 +1,1809 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>QUANTUM // MATH-PREP — SETUP + REPORT</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    /* =====================================================================
+       PAGE-LOCAL LAYOUT (every reusable class lives in shared.css)
+       ===================================================================== */
+
+    /* ---------- TopBar (simplified persistent shell) ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      height: 48px;
+      padding: 0 24px;
+      background: var(--void-1);
+      box-shadow: inset 0 -1px 0 var(--void-5), 0 0 24px rgba(0,0,0,0.6);
+    }
+    .topbar .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-100);
+      text-shadow: 0 0 12px rgba(252,238,10,0.25);
+    }
+    .topbar .brand .slash { color: var(--neon-magenta-500); padding: 0 4px; }
+    .topbar .brand .demo { color: var(--neon-cyan-500); letter-spacing: 0.12em; }
+    .topbar .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar .stage-chip {
+      padding: 4px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--neon-yellow-500);
+      box-shadow: inset 0 0 0 1px var(--neon-yellow-500), var(--glow-y-soft);
+      clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+    }
+    .topbar .clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--neon-cyan-500);
+      text-shadow: var(--glow-c-soft);
+    }
+    .topbar .operator {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--ink-500);
+      text-transform: uppercase;
+    }
+
+    /* ---------- Section switcher row ---------- */
+    .switcher {
+      max-width: 1180px;
+      margin: 24px auto 0;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .switcher-tabs { display: flex; gap: 8px; align-items: center; }
+    .tab-btn {
+      padding: 8px 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--ink-500);
+      box-shadow: inset 0 0 0 1px var(--void-5);
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      cursor: pointer;
+      transition: color var(--t-fast) var(--ease-out), box-shadow var(--t-med) var(--ease-out);
+    }
+    .tab-btn:hover { color: var(--ink-100); }
+    .tab-btn.is-active {
+      color: var(--neon-yellow-500);
+      box-shadow: inset 0 0 0 1px var(--neon-yellow-500), var(--glow-y-soft);
+    }
+    .tab-btn .bracket { color: var(--ink-700); }
+    .tab-btn.is-active .bracket { color: var(--neon-yellow-500); }
+    .switcher-dev {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--ink-500);
+    }
+    .switcher-dev label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .switcher-dev input[type="checkbox"] {
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      background: var(--void-3);
+      box-shadow: inset 0 0 0 1px var(--neon-cyan-500);
+      position: relative;
+      cursor: pointer;
+    }
+    .switcher-dev input[type="checkbox"]:checked {
+      background: var(--neon-cyan-500);
+      box-shadow: inset 0 0 0 1px var(--neon-cyan-500), var(--glow-c-soft);
+    }
+    .switcher-dev input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      background: var(--ink-900);
+    }
+
+    /* ---------- Page layout ---------- */
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 32px 80px;
+    }
+
+    .screen-section { padding-top: 32px; scroll-margin-top: 64px; }
+
+    /* ---------- Section header strip ---------- */
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--void-5);
+    }
+    .section-header .lhs { display: flex; flex-direction: column; gap: 8px; }
+    .section-header .progress-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ---------- Setup task card ---------- */
+    .task-card {
+      position: relative;
+      padding-left: 28px;
+    }
+    .task-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 3px;
+      background: var(--neon-magenta-500);
+      box-shadow: var(--glow-m-soft);
+    }
+    .task-card.is-open::before {
+      background: var(--neon-cyan-500);
+      box-shadow: var(--glow-c-soft);
+    }
+    .task-card.is-deferred::before {
+      background: var(--void-5);
+      box-shadow: none;
+    }
+    .task-card .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .task-card .head .ix {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--ink-500);
+      text-transform: uppercase;
+    }
+    .task-card .title {
+      margin-bottom: 4px;
+    }
+    .task-card .sub {
+      margin-bottom: 12px;
+      color: var(--ink-300);
+    }
+    .task-card .done-when {
+      margin-bottom: 12px;
+      letter-spacing: 0.10em;
+    }
+    .task-card .evidence-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .task-card .evidence-row .evidence-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--ink-300);
+      letter-spacing: 0.01em;
+    }
+    .task-card .evidence-row .evidence-label {
+      color: var(--ink-500);
+      margin-right: 6px;
+    }
+
+    /* Open task evidence input area */
+    .evidence-input-block {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .evidence-input-block .terminal-input { width: 100%; }
+
+    /* ---------- Footer CTA strip (Setup) ---------- */
+    .setup-cta {
+      margin-top: 12px;
+      padding: 22px 28px;
+      background: var(--void-1);
+      box-shadow: var(--panel-inset);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    }
+    .setup-cta .lhs { display: flex; flex-direction: column; gap: 4px; }
+
+    /* ---------- Big divider between Setup and Report ---------- */
+    .mid-divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 72px 0 24px;
+    }
+    .mid-divider .rule {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--neon-magenta-500) 20%, var(--neon-cyan-500) 80%, transparent);
+      box-shadow: 0 0 8px rgba(255,42,109,0.30);
+    }
+    .mid-divider .label {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: var(--ink-100);
+      padding: 8px 18px;
+      background: var(--void-2);
+      box-shadow: inset 0 0 0 1px var(--neon-cyan-500), var(--glow-c-soft);
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      white-space: nowrap;
+    }
+
+    /* ---------- Report layout grid ---------- */
+    .report-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .report-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ---------- Verdict big readout ---------- */
+    .verdict-readout {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 56px;
+      line-height: 60px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--neon-magenta-500);
+      text-shadow: 0 0 16px rgba(255,42,109,0.55);
+      margin: 12px 0 18px;
+    }
+    .verdict-subline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--ink-300);
+      letter-spacing: 0.02em;
+      border-top: 1px dashed var(--void-4);
+    }
+    .verdict-subline:first-of-type { border-top: 0; }
+    .verdict-subline .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .verdict-subline .tag.is-pass { color: var(--neon-cyan-500); }
+    .verdict-subline .tag.is-success { color: var(--status-clean-500); }
+    .verdict-subline .tag.is-fail { color: var(--status-fail-500); }
+
+    /* ---------- Treatment table ---------- */
+    .treatment-table { display: flex; flex-direction: column; gap: 8px; }
+    .treatment-row {
+      display: grid;
+      grid-template-columns: 56px 1fr 1.4fr;
+      gap: 18px;
+      align-items: center;
+      padding: 14px 18px;
+      background: var(--void-3);
+      box-shadow: inset 0 0 0 1px var(--void-5);
+      position: relative;
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+    }
+    .treatment-row .ch {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--ink-100);
+    }
+    .treatment-row .status-col {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .treatment-row .status-col .label {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .treatment-row .label.is-solid  { color: var(--status-clean-500); }
+    .treatment-row .label.is-rusted { color: var(--status-hold-500); }
+    .treatment-row .label.is-gap    { color: var(--status-fail-500); }
+    .treatment-row .treatment-col {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--ink-100);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .treatment-row .arrow { color: var(--ink-500); }
+    .treatment-row .sessions { color: var(--ink-300); }
+    .treatment-row .priority-flag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--neon-magenta-500);
+      background: var(--void-2);
+      box-shadow: inset 0 0 0 1px var(--neon-magenta-500), var(--glow-m-soft);
+      clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+    }
+    .treatment-row.is-priority {
+      box-shadow: inset 0 0 0 1px var(--neon-magenta-500), var(--glow-m-soft);
+    }
+    .treatment-row.is-priority::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      background: var(--neon-magenta-500);
+      box-shadow: var(--glow-m-soft);
+    }
+
+    /* ---------- Heatmap mock ---------- */
+    .heatmap-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+    .heatmap-wrap .heatmap-svg {
+      width: 100%;
+      max-width: 640px;
+      height: 200px;
+      display: block;
+    }
+    .heatmap-legend {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .heatmap-legend .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.10em;
+      color: var(--ink-500);
+      text-transform: uppercase;
+    }
+    .heatmap-legend .cell {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      box-shadow: inset 0 0 0 1px var(--void-5);
+    }
+    .cell-c { background: rgba(5,217,232,0.65); box-shadow: inset 0 0 0 1px var(--neon-cyan-500); }
+    .cell-y { background: rgba(252,238,10,0.55); box-shadow: inset 0 0 0 1px var(--neon-yellow-500); }
+    .cell-m { background: rgba(255,42,109,0.55); box-shadow: inset 0 0 0 1px var(--neon-magenta-500); }
+
+    /* ---------- Export buttons row ---------- */
+    .export-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .export-row { grid-template-columns: 1fr; }
+    }
+
+    /* ---------- SEAL gate panel ---------- */
+    .seal-panel { padding: 28px 32px; }
+    .seal-panel .field-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 16px 0 20px;
+    }
+    .field-block { display: flex; flex-direction: column; gap: 6px; }
+    .terminal-input.terminal-input--multiline {
+      align-items: flex-start;
+      padding: 14px 12px 14px 28px;
+    }
+    .terminal-input.terminal-input--multiline::before {
+      top: 18px;
+      transform: none;
+    }
+    .terminal-input textarea {
+      width: 100%;
+      min-height: 80px;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      resize: vertical;
+      font: inherit;
+      color: var(--ink-100);
+      caret-color: var(--neon-cyan-500);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 20px;
+    }
+    .terminal-input textarea::placeholder { color: var(--ink-700); }
+
+    /* ---------- Modal ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,15,0.78);
+      backdrop-filter: blur(2px);
+      z-index: 70;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 80px 24px 24px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.is-visible { display: flex; }
+    .modal-card { max-width: 720px; width: 100%; padding: 28px 32px; }
+    .modal-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px 18px;
+      background: var(--void-3);
+      box-shadow: inset 0 0 0 1px var(--void-5);
+      margin: 14px 0;
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+    }
+    .modal-summary .row-evidence {
+      display: flex;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--ink-300);
+      align-items: baseline;
+    }
+    .modal-summary .row-evidence .ix {
+      color: var(--neon-magenta-500);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      flex-shrink: 0;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .ship-template {
+      padding: 16px 18px;
+      background: var(--void-3);
+      box-shadow: inset 0 0 0 1px var(--void-5);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--ink-100);
+      margin: 14px 0;
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+    }
+    .ship-template .tline { display: block; padding: 2px 0; }
+    .ship-template .tag-c { color: var(--neon-cyan-500); }
+    .ship-template .tag-m { color: var(--neon-magenta-500); }
+    .ship-template .tag-y { color: var(--neon-yellow-500); }
+    .ship-template .placeholder { color: var(--ink-700); text-decoration: underline dotted var(--ink-700); }
+
+    .posted-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    /* ---------- Footer chrome ---------- */
+    .page-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--void-5);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--ink-700);
+    }
+
+    /* ---------- helpers used in this page ---------- */
+    .ix-glyph {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      color: currentColor;
+    }
+    .ix-glyph svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .ix-glyph.is-solid  { color: var(--status-clean-500); filter: drop-shadow(var(--glow-clean)); }
+    .ix-glyph.is-rusted { color: var(--status-hold-500);  filter: drop-shadow(var(--glow-hold)); }
+    .ix-glyph.is-gap    { color: var(--status-fail-500);  filter: drop-shadow(var(--glow-fail)); }
+
+    .status-pill--deferred {
+      color: var(--ink-700);
+      box-shadow: inset 0 0 0 1px var(--void-5);
+    }
+
+    .progress-segbar-5 .seg { width: 22px; height: 6px; }
+
+    .edit-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--neon-cyan-500);
+      background: transparent;
+      padding: 4px 10px;
+      box-shadow: inset 0 0 0 1px var(--void-5);
+      cursor: pointer;
+      transition: box-shadow var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+      clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+    }
+    .edit-link:hover {
+      color: var(--neon-cyan-300);
+      box-shadow: inset 0 0 0 1px var(--neon-cyan-500), var(--glow-c-soft);
+    }
+
+    .small-stack { display: flex; flex-direction: column; gap: 10px; }
+    .gate-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--neon-magenta-500);
+    }
+
+    /* disabled CTA appearance */
+    .glow-btn[disabled],
+    .glow-btn.is-disabled {
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    /* ---------- SEAL gate validation line ---------- */
+    .seal-validation {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--neon-magenta-500);
+      background: var(--void-2);
+      box-shadow: inset 0 0 0 1px var(--neon-magenta-500), var(--glow-m-soft);
+      clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+    }
+    .seal-validation[hidden] { display: none; }
+    .seal-validation .pip {
+      width: 6px;
+      height: 6px;
+      background: var(--neon-magenta-500);
+      box-shadow: var(--glow-m-soft);
+      display: inline-block;
+    }
+
+    /* ---------- Empty-state: START HERE strip ---------- */
+    .start-here-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--neon-yellow-500);
+      background: var(--void-2);
+      box-shadow: inset 0 0 0 1px var(--neon-yellow-500), var(--glow-y-soft);
+      clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+      margin-bottom: 10px;
+    }
+    .start-here-strip .pip {
+      width: 6px;
+      height: 6px;
+      background: var(--neon-yellow-500);
+      box-shadow: var(--glow-y-soft);
+      display: inline-block;
+    }
+
+    /* Empty-state Task 01 elevation */
+    .task-card.is-start-here {
+      box-shadow: inset 0 0 0 1px var(--neon-yellow-500), var(--glow-y-soft);
+    }
+    .task-card.is-start-here::before {
+      background: var(--neon-yellow-500);
+      box-shadow: var(--glow-y-soft);
+    }
+
+    /* Empty-state SEAL panel lock state */
+    .setup-cta.is-locked .lhs .t-label .t-m { color: var(--neon-magenta-500); }
+    .setup-cta.is-locked {
+      box-shadow: var(--panel-inset), inset 0 0 0 1px var(--void-5);
+    }
+
+    /* dev-toggle for empty-state -- matches existing dev-toggle ghost-button voice */
+    .dev-empty-toggle {
+      cursor: pointer;
+      user-select: none;
+    }
+    .dev-empty-toggle.is-on {
+      color: var(--neon-magenta-500);
+      box-shadow: inset 0 0 0 1px var(--neon-magenta-500), var(--glow-m-soft);
+    }
+
+    /* Empty-state visibility flips (default = populated; .is-empty on section hides populated, shows empty) */
+    #section-setup[data-empty="1"] [data-view="populated"] { display: none !important; }
+    #section-setup:not([data-empty="1"]) [data-view="empty"] { display: none !important; }
+
+    /* Task 05 deferred state visuals */
+    .task-card.is-tagged-deferred::before {
+      background: var(--neon-cyan-500);
+      box-shadow: var(--glow-c-soft);
+      opacity: 0.55;
+    }
+    .deferred-glyph {
+      display: inline-block;
+      color: var(--neon-cyan-500);
+      text-shadow: var(--glow-c-soft);
+      margin-right: 4px;
+    }
+
+    @media (max-width: 1024px) {
+      .switcher { flex-direction: column; align-items: flex-start; }
+      .verdict-readout { font-size: 40px; line-height: 44px; }
+      .treatment-row { grid-template-columns: 56px 1fr; }
+      .treatment-row .treatment-col { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Scan-line overlay (one per page) -->
+  <div class="scanlines" id="scanlines" data-scanlines aria-hidden="true"></div>
+
+  <div class="app">
+
+    <!-- ===================================================================
+         TOPBAR (simplified persistent shell)
+         =================================================================== -->
+    <header class="topbar" role="banner">
+      <div class="brand">
+        <span>QUANTUM</span><span class="slash">//</span><span>MATH-PREP</span>
+        <span class="slash">·</span>
+        <span class="demo">DEMO: SETUP + REPORT</span>
+      </div>
+      <div class="topbar-right">
+        <span class="stage-chip" id="stageChip">STAGE // SETUP</span>
+        <span class="operator">OPERATOR: O.N.</span>
+        <span class="clock" id="clock">T 06:34</span>
+        <button class="glow-btn glow-btn--secondary glow-btn--sm" id="fxToggle" type="button" aria-pressed="true">
+          <span aria-hidden="true">[FX:</span>&nbsp;SCANLINES&nbsp;<span id="fxState">ON</span><span aria-hidden="true">]</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         SECTION SWITCHER ROW
+         =================================================================== -->
+    <nav class="switcher" aria-label="Demo section switcher">
+      <div class="switcher-tabs" role="tablist">
+        <button class="tab-btn is-active" data-target="section-setup" type="button" role="tab" aria-selected="true">
+          <span class="bracket">[</span>&nbsp;SETUP&nbsp;<span class="bracket">]</span>
+        </button>
+        <button class="tab-btn" data-target="section-report" type="button" role="tab" aria-selected="false">
+          <span class="bracket">[</span>&nbsp;REPORT&nbsp;<span class="bracket">]</span>
+        </button>
+      </div>
+      <div class="switcher-dev">
+        <label>
+          <input type="checkbox" id="toggleEmptyState">
+          <span>[ DEV: EMPTY STATE ]</span>
+        </label>
+        <label>
+          <input type="checkbox" id="toggleSealFill">
+          <span>[ DEV: FILL ]</span>
+        </label>
+        <label>
+          <input type="checkbox" id="toggleSealModal">
+          <span>[ DEV: SHOW SEAL MODAL ]</span>
+        </label>
+        <label>
+          <input type="checkbox" id="toggleShipModal">
+          <span>[ DEV: SHOW SHIP COMPOSER ]</span>
+        </label>
+      </div>
+    </nav>
+
+    <main class="page" role="main">
+
+      <!-- =================================================================
+           SECTION 1 — SETUP CHECKLIST
+           ================================================================= -->
+      <section class="screen-section" id="section-setup" aria-labelledby="setup-h1">
+
+        <!-- Header strip -- populated -->
+        <div class="section-header" data-view="populated">
+          <div class="lhs">
+            <h1 class="t-h1" id="setup-h1" style="color: var(--neon-yellow-500); text-shadow: 0 0 18px rgba(252,238,10,0.30);">
+              SETUP <span style="color: var(--neon-magenta-500);">//</span> ADMIN BOOTSTRAP
+            </h1>
+            <span class="t-label">SETUP · 03/05 LOGGED · EVIDENCE PRESENT</span>
+          </div>
+          <div class="progress-cluster">
+            <span class="t-label t-y">03 / 05 LOGGED</span>
+            <div class="segmented-bar progress-segbar-5" aria-label="3 of 5 setup tasks logged">
+              <span class="seg is-filled"></span>
+              <span class="seg is-filled"></span>
+              <span class="seg is-filled"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Header strip -- empty / first-run -->
+        <div class="section-header" data-view="empty">
+          <div class="lhs">
+            <h1 class="t-h1" style="color: var(--neon-yellow-500); text-shadow: 0 0 18px rgba(252,238,10,0.30);">
+              SETUP <span style="color: var(--neon-magenta-500);">//</span> ADMIN BOOTSTRAP
+            </h1>
+            <span class="t-label t-m">SETUP · 00/05 LOGGED · NO EVIDENCE</span>
+          </div>
+          <div class="progress-cluster">
+            <span class="t-label t-m">00 / 05 LOGGED</span>
+            <div class="segmented-bar progress-segbar-5" aria-label="0 of 5 setup tasks logged">
+              <span class="seg"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+              <span class="seg"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task stack -- populated (default) -->
+        <div class="stack" data-view="populated" style="gap: 18px;">
+
+          <!-- ====== TASK 01 — LOGGED ====== -->
+          <div class="hud-frame">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--chamfer-md task-card">
+              <div class="head">
+                <span class="ix">TASK 01</span>
+                <span class="status-pill status-pill--logged" aria-label="Status: logged 2026-05-12">
+                  LOGGED <span aria-hidden="true">──</span> 2026-05-12
+                </span>
+              </div>
+              <h3 class="t-h3 title">EMAIL MASTER.QUANTUM.BCN@UB.EDU</h3>
+              <p class="t-body sub">
+                <span class="t-c" aria-hidden="true">&rarr;</span>
+                PREP READING + ADMISSION TIMELINE
+              </p>
+              <p class="t-label done-when t-c">DONE WHEN: SENT.</p>
+              <div class="evidence-row">
+                <div class="evidence-text">
+                  <span class="evidence-label">EVIDENCE:</span>
+                  &quot;sent 2026-05-12, awaiting reply&quot;
+                </div>
+                <button class="edit-link" type="button">[ EDIT ]</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ====== TASK 02 — LOGGED ====== -->
+          <div class="hud-frame">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--chamfer-md task-card">
+              <div class="head">
+                <span class="ix">TASK 02</span>
+                <span class="status-pill status-pill--logged" aria-label="Status: logged 2026-05-12">
+                  LOGGED <span aria-hidden="true">──</span> 2026-05-12
+                </span>
+              </div>
+              <h3 class="t-h3 title">PUBLIC REPO: QUANTUM-MATH-PREP</h3>
+              <p class="t-body sub">
+                <span class="t-c" aria-hidden="true">&rarr;</span>
+                README: CURRICULUM + MILESTONES + PRIOR-KNOWLEDGE INVENTORY
+              </p>
+              <p class="t-label done-when t-c">DONE WHEN: PUBLIC, PINNED TO PROFILE.</p>
+              <div class="evidence-row">
+                <div class="evidence-text">
+                  <span class="evidence-label">EVIDENCE:</span>
+                  github.com/oscar/quantum-math-prep
+                </div>
+                <button class="edit-link" type="button">[ EDIT ]</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ====== TASK 03 — LOGGED ====== -->
+          <div class="hud-frame">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--chamfer-md task-card">
+              <div class="head">
+                <span class="ix">TASK 03</span>
+                <span class="status-pill status-pill--logged" aria-label="Status: logged 2026-05-14">
+                  LOGGED <span aria-hidden="true">──</span> 2026-05-14
+                </span>
+              </div>
+              <h3 class="t-h3 title">PUBLIC ANNOUNCEMENT POST</h3>
+              <p class="t-body sub">
+                <span class="t-c" aria-hidden="true">&rarr;</span>
+                ONE PLATFORM YOU ALREADY USE
+              </p>
+              <p class="t-label done-when t-c">DONE WHEN: POSTED.</p>
+              <div class="evidence-row">
+                <div class="evidence-text">
+                  <span class="evidence-label">EVIDENCE:</span>
+                  https://x.com/oscar/status/1925478611220033024
+                </div>
+                <button class="edit-link" type="button">[ EDIT ]</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ====== TASK 04 — OPEN (ACTIVE) ====== -->
+          <div class="hud-frame hud-frame--cyan">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--cyan panel--chamfer-md task-card is-open">
+              <div class="head">
+                <span class="ix">TASK 04</span>
+                <span class="status-pill status-pill--open" aria-label="Status: open, action required">
+                  OPEN
+                </span>
+              </div>
+              <h3 class="t-h3 title">CALENDAR BLOCKS (RECURRING, MATCH REAL RHYTHM)</h3>
+              <p class="t-body sub">
+                <span class="t-c" aria-hidden="true">&rarr;</span>
+                STUDY WINDOW + REVIEW SLOT + FALLBACK NIGHT WINDOW
+              </p>
+              <p class="t-label done-when t-c">DONE WHEN: ON YOUR ACTUAL CALENDAR.</p>
+
+              <div class="small-stack" style="margin-top: 4px;">
+                <span class="t-label">EVIDENCE:</span>
+                <div class="evidence-input-block">
+                  <label class="terminal-input" aria-label="Task 04 evidence">
+                    <input type="text" id="task04-evidence" placeholder=" Calendar link, screenshot URL, or one-line description..." spellcheck="false" autocomplete="off" />
+                  </label>
+                  <button class="glow-btn" type="button" aria-label="Log Task 04 evidence">LOG TASK</button>
+                </div>
+                <span class="t-micro t-mute">PASTE A LINK OR DESCRIPTION · NO EVIDENCE = NO SEAL</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ====== TASK 05 — OPEN · DEFERRED ====== -->
+          <div class="hud-frame" id="task05-card">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--chamfer-md task-card is-deferred">
+              <div class="head">
+                <span class="ix">TASK 05</span>
+                <span class="status-pill status-pill--deferred" id="task05-status" aria-label="Status: open, deferred">
+                  OPEN <span aria-hidden="true">·</span> DEFERRED
+                </span>
+              </div>
+              <h3 class="t-h3 title">QOSF MENTORSHIP PROGRAM</h3>
+              <p class="t-body sub">
+                <span class="t-c" aria-hidden="true">&rarr;</span>
+                APPLY OR PRE-REGISTER WHEN APPLICATIONS OPEN
+              </p>
+              <p class="t-label done-when t-c">DONE WHEN: APPLICATION NOTED <span aria-hidden="true">·</span> OR DEFERRED.</p>
+              <p class="t-label t-m" style="margin-bottom: 12px;" id="task05-statusLine">
+                STATUS: APPLICATIONS CLOSED <span aria-hidden="true">·</span> NEXT WINDOW NOT ANNOUNCED
+              </p>
+
+              <!-- Deferred-tagged note (hidden until SKIP fires) -->
+              <p class="t-label t-c" id="task05-deferredNote" hidden style="margin-bottom: 12px;">
+                <span class="deferred-glyph" aria-hidden="true">&#x25BD;</span>
+                DEFERRED <span aria-hidden="true">·</span> NEXT WINDOW UNANNOUNCED <span aria-hidden="true">·</span> REMINDER WHEN OPENED
+              </p>
+
+              <div class="evidence-input-block" id="task05-inputBlock">
+                <label class="terminal-input" aria-label="Task 05 evidence">
+                  <input type="text" id="task05-evidence" placeholder=" Note when next window opens, or paste a tracking link..." spellcheck="false" autocomplete="off" />
+                </label>
+                <div style="display:flex; gap:8px;">
+                  <button class="glow-btn glow-btn--ghost glow-btn--sm" type="button" aria-label="Log Task 05 evidence">[ LOG ]</button>
+                  <button class="glow-btn glow-btn--ghost glow-btn--sm" type="button" id="task05-skipBtn" aria-label="Skip Task 05 for now and tag as deferred">[ SKIP FOR NOW ]</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ====================================================================
+             EMPTY-STATE TASK STACK (first-run, 0/5 logged)
+             ==================================================================== -->
+        <div class="stack" data-view="empty" style="gap: 18px;">
+
+          <!-- ====== TASK 01 — START HERE (elevated) ====== -->
+          <div class="hud-frame">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--chamfer-md task-card is-open is-start-here">
+              <span class="start-here-strip" aria-label="Status: 01, start here">
+                <span class="pip" aria-hidden="true"></span>
+                STATUS &middot; 01 &nbsp;&rarr;&nbsp; START HERE
+              </span>
+              <div class="head">
+                <span class="ix">TASK 01</span>
+                <span class="status-pill status-pill--open" aria-label="Status: open">
+                  OPEN
+                </span>
+              </div>
+              <h3 class="t-h3 title">EMAIL MASTER.QUANTUM.BCN@UB.EDU</h3>
+              <p class="t-body sub">
+                <span class="t-c" aria-hidden="true">&rarr;</span>
+                PREP READING + ADMISSION TIMELINE
+              </p>
+              <p class="t-label done-when t-c">DONE WHEN: SENT.</p>
+              <div class="small-stack" style="margin-top: 4px;">
+                <span class="t-label">EVIDENCE:</span>
+                <div class="evidence-input-block">
+                  <label class="terminal-input" aria-label="Task 01 evidence">
+                    <input type="text" placeholder=" Sent timestamp, link to draft, or one-line confirm..." spellcheck="false" autocomplete="off" />
+                  </label>
+                  <button class="glow-btn neon-pulse" type="button" aria-label="Log Task 01 evidence">LOG TASK</button>
+                </div>
+                <span class="t-micro t-mute">PASTE A LINK OR DESCRIPTION &middot; NO EVIDENCE = NO SEAL</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ====== TASK 02 — OPEN ====== -->
+          <div class="hud-frame">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--chamfer-md task-card is-open">
+              <div class="head">
+                <span class="ix">TASK 02</span>
+                <span class="status-pill status-pill--open" aria-label="Status: open">OPEN</span>
+              </div>
+              <h3 class="t-h3 title">PUBLIC REPO: QUANTUM-MATH-PREP</h3>
+              <p class="t-body sub">
+                <span class="t-c" aria-hidden="true">&rarr;</span>
+                README: CURRICULUM + MILESTONES + PRIOR-KNOWLEDGE INVENTORY
+              </p>
+              <p class="t-label done-when t-c">DONE WHEN: PUBLIC, PINNED TO PROFILE.</p>
+              <div class="evidence-input-block">
+                <label class="terminal-input" aria-label="Task 02 evidence">
+                  <input type="text" placeholder=" Repo URL..." spellcheck="false" autocomplete="off" />
+                </label>
+                <button class="glow-btn glow-btn--ghost glow-btn--sm" type="button" aria-label="Log Task 02 evidence">[ LOG ]</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ====== TASK 03 — OPEN ====== -->
+          <div class="hud-frame">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--chamfer-md task-card is-open">
+              <div class="head">
+                <span class="ix">TASK 03</span>
+                <span class="status-pill status-pill--open" aria-label="Status: open">OPEN</span>
+              </div>
+              <h3 class="t-h3 title">PUBLIC ANNOUNCEMENT POST</h3>
+              <p class="t-body sub">
+                <span class="t-c" aria-hidden="true">&rarr;</span>
+                ONE PLATFORM YOU ALREADY USE
+              </p>
+              <p class="t-label done-when t-c">DONE WHEN: POSTED.</p>
+              <div class="evidence-input-block">
+                <label class="terminal-input" aria-label="Task 03 evidence">
+                  <input type="text" placeholder=" Post URL..." spellcheck="false" autocomplete="off" />
+                </label>
+                <button class="glow-btn glow-btn--ghost glow-btn--sm" type="button" aria-label="Log Task 03 evidence">[ LOG ]</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ====== TASK 04 — OPEN ====== -->
+          <div class="hud-frame">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--chamfer-md task-card is-open">
+              <div class="head">
+                <span class="ix">TASK 04</span>
+                <span class="status-pill status-pill--open" aria-label="Status: open">OPEN</span>
+              </div>
+              <h3 class="t-h3 title">CALENDAR BLOCKS (RECURRING, MATCH REAL RHYTHM)</h3>
+              <p class="t-body sub">
+                <span class="t-c" aria-hidden="true">&rarr;</span>
+                STUDY WINDOW + REVIEW SLOT + FALLBACK NIGHT WINDOW
+              </p>
+              <p class="t-label done-when t-c">DONE WHEN: ON YOUR ACTUAL CALENDAR.</p>
+              <div class="evidence-input-block">
+                <label class="terminal-input" aria-label="Task 04 evidence">
+                  <input type="text" placeholder=" Calendar link, screenshot URL, or one-line description..." spellcheck="false" autocomplete="off" />
+                </label>
+                <button class="glow-btn glow-btn--ghost glow-btn--sm" type="button" aria-label="Log Task 04 evidence">[ LOG ]</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ====== TASK 05 — OPEN · DEFERRED ====== -->
+          <div class="hud-frame">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--chamfer-md task-card is-deferred">
+              <div class="head">
+                <span class="ix">TASK 05</span>
+                <span class="status-pill status-pill--deferred" aria-label="Status: open, deferred">
+                  OPEN <span aria-hidden="true">·</span> DEFERRED
+                </span>
+              </div>
+              <h3 class="t-h3 title">QOSF MENTORSHIP PROGRAM</h3>
+              <p class="t-body sub">
+                <span class="t-c" aria-hidden="true">&rarr;</span>
+                APPLY OR PRE-REGISTER WHEN APPLICATIONS OPEN
+              </p>
+              <p class="t-label done-when t-c">DONE WHEN: APPLICATION NOTED <span aria-hidden="true">·</span> OR DEFERRED.</p>
+              <p class="t-label t-m" style="margin-bottom: 12px;">
+                STATUS: APPLICATIONS CLOSED <span aria-hidden="true">·</span> NEXT WINDOW NOT ANNOUNCED
+              </p>
+              <div class="evidence-input-block">
+                <label class="terminal-input" aria-label="Task 05 evidence">
+                  <input type="text" placeholder=" Note when next window opens, or paste a tracking link..." spellcheck="false" autocomplete="off" />
+                </label>
+                <div style="display:flex; gap:8px;">
+                  <button class="glow-btn glow-btn--ghost glow-btn--sm" type="button" aria-label="Log Task 05 evidence">[ LOG ]</button>
+                  <button class="glow-btn glow-btn--ghost glow-btn--sm" type="button" aria-label="Skip Task 05 for now and tag as deferred">[ SKIP FOR NOW ]</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Setup footer CTA -- populated (3/5 logged in current mock) -->
+        <div class="setup-cta" data-view="populated" style="margin-top: 28px;">
+          <div class="lhs">
+            <span class="t-label">SEAL GATE <span class="t-m">//</span> COMPLETE 5/5 TO PROCEED</span>
+            <span class="t-micro t-mute">SEAL WRITES A PARAGRAPH + COMMIT SHA OR POST URL TO THE LOG</span>
+          </div>
+          <button class="glow-btn glow-btn--secondary glow-btn--lg is-disabled" type="button" aria-disabled="true" disabled>
+            [ COMPLETE TASKS TO SEAL ]
+          </button>
+        </div>
+
+        <!-- Setup footer CTA -- empty / first-run (0/5 logged, hard-locked)
+             NOTE: evidence input fields are omitted on the empty CTA strip
+             (the per-task evidence inputs in the empty stack already cover capture);
+             this strip is purely the SEAL gate readout. -->
+        <div class="setup-cta is-locked" data-view="empty" style="margin-top: 28px;">
+          <div class="lhs">
+            <span class="t-label t-m">SEAL LOCKED <span class="t-m">//</span> 00/05 LOGGED</span>
+            <span class="t-micro t-mute">LOG ALL 05 TASKS &middot; THEN PARAGRAPH + COMMIT SHA OR POST URL</span>
+          </div>
+          <button class="glow-btn glow-btn--secondary glow-btn--lg is-disabled" type="button" aria-disabled="true" disabled>
+            [ SEAL LOCKED &middot; 00/05 ]
+          </button>
+        </div>
+
+      </section>
+
+      <!-- =================================================================
+           BIG DIVIDER
+           ================================================================= -->
+      <div class="mid-divider" role="separator" aria-label="Section break">
+        <span class="rule" aria-hidden="true"></span>
+        <span class="label">─────── SETUP / CALIBRATION REPORT ───────</span>
+        <span class="rule" aria-hidden="true"></span>
+      </div>
+
+      <!-- =================================================================
+           SECTION 2 — CALIBRATION REPORT
+           ================================================================= -->
+      <section class="screen-section" id="section-report" aria-labelledby="report-h1">
+
+        <!-- Header strip -->
+        <div class="section-header">
+          <div class="lhs">
+            <h1 class="t-h1" id="report-h1" style="color: var(--neon-cyan-500); text-shadow: var(--glow-c-soft);">
+              CALIBRATION REPORT <span style="color: var(--neon-magenta-500);">//</span> GENERATED 2026-05-18
+            </h1>
+            <span class="t-label t-m">DRAFT <span aria-hidden="true">//</span> 4 / 4 STEPS <span aria-hidden="true">·</span> SEAL REQUIRED</span>
+          </div>
+          <div class="progress-cluster">
+            <span class="t-label t-c">04 / 04 STEPS</span>
+            <div class="segmented-bar segmented-bar--cyan progress-segbar-5" aria-label="4 of 4 calibration steps complete" style="--seg-count: 4;">
+              <span class="seg is-filled"></span>
+              <span class="seg is-filled"></span>
+              <span class="seg is-filled"></span>
+              <span class="seg is-filled"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-column: verdict summary + treatment table -->
+        <div class="report-grid" style="margin-bottom: 20px;">
+
+          <!-- VERDICT panel -->
+          <div class="hud-frame hud-frame--cyan">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--cyan panel--chamfer-md">
+              <p class="t-label t-c">VERDICT</p>
+              <h2 class="verdict-readout">MIXED</h2>
+              <div class="verdict-subline">
+                <span class="tag is-pass">PHASE 1 PLAN</span>
+                <span style="margin-left:auto; color: var(--neon-cyan-500);">FULL PASS</span>
+              </div>
+              <div class="verdict-subline">
+                <span class="tag is-success">BOX 2.2 REPRODUCTION</span>
+                <span style="margin-left:auto; color: var(--status-clean-500);">SUCCESS</span>
+              </div>
+              <div class="verdict-subline">
+                <span class="tag is-fail">QC201 COLD-SOLVE</span>
+                <span style="margin-left:auto; color: var(--status-fail-500);">FAILED</span>
+              </div>
+              <hr class="divider" style="margin: 18px 0 12px;">
+              <div class="row row--between">
+                <span class="t-micro">TALLY</span>
+                <span class="t-data t-ink">CLEAN 17 · HOLD 06 · FAIL 04</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TREATMENT TABLE -->
+          <div class="hud-frame">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--chamfer-md">
+              <div class="row row--between" style="margin-bottom: 14px;">
+                <h3 class="t-h3">PHASE 1 TREATMENT PLAN <span class="t-dim" style="font-size: 13px; letter-spacing: 0.08em;">(PER CHAPTER)</span></h3>
+                <span class="t-micro">06 CHAPTERS</span>
+              </div>
+
+              <div class="treatment-table" role="table" aria-label="Phase 1 treatment plan">
+                <!-- Ch 1 SOLID -->
+                <div class="treatment-row" role="row">
+                  <span class="ch" role="cell">CH 1</span>
+                  <div class="status-col" role="cell">
+                    <span class="ix-glyph is-solid" role="img" aria-label="Solid — clean across the chapter">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                        <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2"></polygon>
+                        <path d="M9.5 7.5 L16 12 L9.5 16.5 Z" fill="currentColor" stroke="currentColor" stroke-width="1"></path>
+                      </svg>
+                    </span>
+                    <span class="label is-solid">SOLID</span>
+                  </div>
+                  <div class="treatment-col" role="cell">
+                    <span class="arrow" aria-hidden="true">&rarr;</span>
+                    <span>LIGHT PASS</span>
+                    <span class="arrow" aria-hidden="true">·</span>
+                    <span class="sessions">02 SESSIONS</span>
+                  </div>
+                </div>
+
+                <!-- Ch 2 RUSTED -->
+                <div class="treatment-row" role="row">
+                  <span class="ch" role="cell">CH 2</span>
+                  <div class="status-col" role="cell">
+                    <span class="ix-glyph is-rusted" role="img" aria-label="Rusted — knew it, needs reps">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                        <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2"></polygon>
+                        <line x1="7" y1="9.5"  x2="17" y2="9.5"  stroke-width="2"></line>
+                        <line x1="7" y1="12"   x2="17" y2="12"   stroke-width="2"></line>
+                        <line x1="7" y1="14.5" x2="17" y2="14.5" stroke-width="2"></line>
+                      </svg>
+                    </span>
+                    <span class="label is-rusted">RUSTED</span>
+                  </div>
+                  <div class="treatment-col" role="cell">
+                    <span class="arrow" aria-hidden="true">&rarr;</span>
+                    <span>FULL PASS</span>
+                    <span class="arrow" aria-hidden="true">·</span>
+                    <span class="sessions">04 SESSIONS</span>
+                  </div>
+                </div>
+
+                <!-- Ch 3 SOLID -->
+                <div class="treatment-row" role="row">
+                  <span class="ch" role="cell">CH 3</span>
+                  <div class="status-col" role="cell">
+                    <span class="ix-glyph is-solid" role="img" aria-label="Solid — clean across the chapter">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                        <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2"></polygon>
+                        <path d="M9.5 7.5 L16 12 L9.5 16.5 Z" fill="currentColor" stroke="currentColor" stroke-width="1"></path>
+                      </svg>
+                    </span>
+                    <span class="label is-solid">SOLID</span>
+                  </div>
+                  <div class="treatment-col" role="cell">
+                    <span class="arrow" aria-hidden="true">&rarr;</span>
+                    <span>LIGHT PASS</span>
+                    <span class="arrow" aria-hidden="true">·</span>
+                    <span class="sessions">02 SESSIONS</span>
+                  </div>
+                </div>
+
+                <!-- Ch 5 RUSTED -->
+                <div class="treatment-row" role="row">
+                  <span class="ch" role="cell">CH 5</span>
+                  <div class="status-col" role="cell">
+                    <span class="ix-glyph is-rusted" role="img" aria-label="Rusted — knew it, needs reps">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                        <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2"></polygon>
+                        <line x1="7" y1="9.5"  x2="17" y2="9.5"  stroke-width="2"></line>
+                        <line x1="7" y1="12"   x2="17" y2="12"   stroke-width="2"></line>
+                        <line x1="7" y1="14.5" x2="17" y2="14.5" stroke-width="2"></line>
+                      </svg>
+                    </span>
+                    <span class="label is-rusted">RUSTED</span>
+                  </div>
+                  <div class="treatment-col" role="cell">
+                    <span class="arrow" aria-hidden="true">&rarr;</span>
+                    <span>FULL PASS</span>
+                    <span class="arrow" aria-hidden="true">·</span>
+                    <span class="sessions">04 SESSIONS</span>
+                  </div>
+                </div>
+
+                <!-- Ch 6 SOLID -->
+                <div class="treatment-row" role="row">
+                  <span class="ch" role="cell">CH 6</span>
+                  <div class="status-col" role="cell">
+                    <span class="ix-glyph is-solid" role="img" aria-label="Solid — clean across the chapter">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                        <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2"></polygon>
+                        <path d="M9.5 7.5 L16 12 L9.5 16.5 Z" fill="currentColor" stroke="currentColor" stroke-width="1"></path>
+                      </svg>
+                    </span>
+                    <span class="label is-solid">SOLID</span>
+                  </div>
+                  <div class="treatment-col" role="cell">
+                    <span class="arrow" aria-hidden="true">&rarr;</span>
+                    <span>LIGHT PASS</span>
+                    <span class="arrow" aria-hidden="true">·</span>
+                    <span class="sessions">02 SESSIONS</span>
+                  </div>
+                </div>
+
+                <!-- Ch 7 GAP — PRIORITY -->
+                <div class="treatment-row is-priority" role="row">
+                  <span class="ch" role="cell">CH 7</span>
+                  <div class="status-col" role="cell">
+                    <span class="ix-glyph is-gap" role="img" aria-label="Gap — never learned, build from scratch">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                        <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2"></polygon>
+                        <line x1="8.25" y1="8.25"  x2="15.75" y2="15.75" stroke-width="2.25"></line>
+                        <line x1="15.75" y1="8.25" x2="8.25"  y2="15.75" stroke-width="2.25"></line>
+                      </svg>
+                    </span>
+                    <span class="label is-gap">GAP</span>
+                  </div>
+                  <div class="treatment-col" role="cell">
+                    <span class="arrow" aria-hidden="true">&rarr;</span>
+                    <span>DEEP PASS</span>
+                    <span class="arrow" aria-hidden="true">·</span>
+                    <span class="sessions">06 SESSIONS</span>
+                    <span class="priority-flag">PRIORITY</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Heatmap mock -->
+        <div class="hud-frame" style="margin-bottom: 20px;">
+          <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+          <div class="panel panel--chamfer-md">
+            <div class="row row--between" style="margin-bottom: 16px;">
+              <span class="t-label">[CHART: CALIBRATION HEATMAP]</span>
+              <span class="t-micro t-mute">ROWS: CH 1·2·3·5·6·7 <span aria-hidden="true">·</span> COLS: A·B·C·D <span aria-hidden="true">·</span> CELL = CLEAN%</span>
+            </div>
+
+            <div class="heatmap-wrap">
+              <svg class="heatmap-svg" viewBox="0 0 640 200" role="img" aria-label="Static heatmap mock: 6 chapters by 4 exercise sections, colored by clean percentage">
+                <!-- background -->
+                <rect x="0" y="0" width="640" height="200" fill="#1C1C2A"/>
+
+                <!-- column headers -->
+                <g font-family="JetBrains Mono, monospace" font-size="10" font-weight="500" fill="#A0A0B5" letter-spacing="1.5">
+                  <text x="60" y="22" text-anchor="middle">A</text>
+                  <text x="180" y="22" text-anchor="middle">B</text>
+                  <text x="300" y="22" text-anchor="middle">C</text>
+                  <text x="420" y="22" text-anchor="middle">D</text>
+                </g>
+
+                <!-- row labels -->
+                <g font-family="JetBrains Mono, monospace" font-size="10" font-weight="500" fill="#A0A0B5" letter-spacing="1.5">
+                  <text x="8" y="50" >CH1</text>
+                  <text x="8" y="76" >CH2</text>
+                  <text x="8" y="102">CH3</text>
+                  <text x="8" y="128">CH5</text>
+                  <text x="8" y="154">CH6</text>
+                  <text x="8" y="180">CH7</text>
+                </g>
+
+                <!-- 6 rows × 4 cols cells (cell w=110 h=22, gap 8) -->
+                <!-- CH1: SOLID -->
+                <rect x="40"  y="36" width="110" height="22" fill="rgba(5,217,232,0.65)" stroke="#05D9E8" stroke-width="1"/>
+                <rect x="160" y="36" width="110" height="22" fill="rgba(5,217,232,0.55)" stroke="#05D9E8" stroke-width="1"/>
+                <rect x="280" y="36" width="110" height="22" fill="rgba(5,217,232,0.45)" stroke="#05D9E8" stroke-width="1"/>
+                <rect x="400" y="36" width="110" height="22" fill="rgba(5,217,232,0.60)" stroke="#05D9E8" stroke-width="1"/>
+                <!-- CH2: RUSTED -->
+                <rect x="40"  y="62" width="110" height="22" fill="rgba(252,238,10,0.45)" stroke="#FCEE0A" stroke-width="1"/>
+                <rect x="160" y="62" width="110" height="22" fill="rgba(252,238,10,0.60)" stroke="#FCEE0A" stroke-width="1"/>
+                <rect x="280" y="62" width="110" height="22" fill="rgba(252,238,10,0.40)" stroke="#FCEE0A" stroke-width="1"/>
+                <rect x="400" y="62" width="110" height="22" fill="rgba(5,217,232,0.40)"  stroke="#05D9E8" stroke-width="1"/>
+                <!-- CH3: SOLID -->
+                <rect x="40"  y="88" width="110" height="22" fill="rgba(5,217,232,0.55)" stroke="#05D9E8" stroke-width="1"/>
+                <rect x="160" y="88" width="110" height="22" fill="rgba(5,217,232,0.65)" stroke="#05D9E8" stroke-width="1"/>
+                <rect x="280" y="88" width="110" height="22" fill="rgba(5,217,232,0.50)" stroke="#05D9E8" stroke-width="1"/>
+                <rect x="400" y="88" width="110" height="22" fill="rgba(252,238,10,0.40)" stroke="#FCEE0A" stroke-width="1"/>
+                <!-- CH5: RUSTED -->
+                <rect x="40"  y="114" width="110" height="22" fill="rgba(252,238,10,0.55)" stroke="#FCEE0A" stroke-width="1"/>
+                <rect x="160" y="114" width="110" height="22" fill="rgba(252,238,10,0.40)" stroke="#FCEE0A" stroke-width="1"/>
+                <rect x="280" y="114" width="110" height="22" fill="rgba(252,238,10,0.45)" stroke="#FCEE0A" stroke-width="1"/>
+                <rect x="400" y="114" width="110" height="22" fill="rgba(252,238,10,0.55)" stroke="#FCEE0A" stroke-width="1"/>
+                <!-- CH6: SOLID -->
+                <rect x="40"  y="140" width="110" height="22" fill="rgba(5,217,232,0.55)" stroke="#05D9E8" stroke-width="1"/>
+                <rect x="160" y="140" width="110" height="22" fill="rgba(5,217,232,0.50)" stroke="#05D9E8" stroke-width="1"/>
+                <rect x="280" y="140" width="110" height="22" fill="rgba(5,217,232,0.60)" stroke="#05D9E8" stroke-width="1"/>
+                <rect x="400" y="140" width="110" height="22" fill="rgba(252,238,10,0.40)" stroke="#FCEE0A" stroke-width="1"/>
+                <!-- CH7: GAP -->
+                <rect x="40"  y="166" width="110" height="22" fill="rgba(255,42,109,0.55)" stroke="#FF2A6D" stroke-width="1"/>
+                <rect x="160" y="166" width="110" height="22" fill="rgba(255,42,109,0.45)" stroke="#FF2A6D" stroke-width="1"/>
+                <rect x="280" y="166" width="110" height="22" fill="rgba(255,42,109,0.65)" stroke="#FF2A6D" stroke-width="1"/>
+                <rect x="400" y="166" width="110" height="22" fill="rgba(255,42,109,0.40)" stroke="#FF2A6D" stroke-width="1"/>
+
+                <!-- priority chapter highlight (Ch7) -->
+                <rect x="36" y="162" width="478" height="30" fill="none" stroke="#FF2A6D" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+
+                <!-- side axis label -->
+                <text x="540" y="180" font-family="JetBrains Mono, monospace" font-size="10" fill="#FF2A6D" letter-spacing="1.5">PRIORITY</text>
+              </svg>
+
+              <div class="heatmap-legend" aria-hidden="true">
+                <span class="swatch"><span class="cell cell-c"></span> SOLID &ge;75%</span>
+                <span class="swatch"><span class="cell cell-y"></span> RUSTED 40-74%</span>
+                <span class="swatch"><span class="cell cell-m"></span> GAP &lt;40%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export buttons row -->
+        <div class="export-row" style="margin-bottom: 24px;">
+          <button class="glow-btn glow-btn--secondary" type="button">[ COPY AS MARKDOWN ]</button>
+          <button class="glow-btn glow-btn--secondary" type="button">[ DOWNLOAD .MD ]</button>
+          <button class="glow-btn glow-btn--secondary" type="button">[ COPY POST DRAFT ]</button>
+        </div>
+
+        <!-- SEAL gate panel -->
+        <div class="hud-frame hud-frame--magenta">
+          <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+          <div class="panel panel--magenta panel--chamfer-md seal-panel">
+            <div class="row row--between" style="margin-bottom: 6px;">
+              <h3 class="t-h3 t-m" style="text-shadow: var(--glow-m-soft);">COMMIT BEFORE PHASE 1 UNLOCKS</h3>
+              <span class="gate-note">SEAL GATE <span aria-hidden="true">//</span> P1 LOCKED</span>
+            </div>
+            <p class="t-body t-dim" style="max-width: 720px;">
+              SEAL WRITES THIS REPORT TO THE STATUS LOG AS A PERMANENT, SHIPPABLE ARTIFACT. PROOF REQUIRED:
+              ONE COMMIT SHA OR POST URL, AND ONE PARAGRAPH (1+ PARAGRAPH) DESCRIBING WHAT YOU LEARNED FROM CALIBRATION.
+            </p>
+
+            <div class="field-grid">
+              <div class="field-block">
+                <span class="t-label">PASTE COMMIT SHA OR POST URL:</span>
+                <label class="terminal-input" aria-label="Commit SHA or post URL">
+                  <input type="text" id="sealCommitInput" placeholder=" 7f3a9c1 · or · https://x.com/oscar/status/..." spellcheck="false" autocomplete="off" />
+                </label>
+              </div>
+              <div class="field-block">
+                <span class="t-label">PARAGRAPH (1+ PARAGRAPH) FOR THE LOG:</span>
+                <label class="terminal-input terminal-input--multiline" aria-label="Calibration paragraph">
+                  <textarea id="sealParagraphInput" placeholder=" What surprised you? What's the priority? What does Phase 1 need to fix?" spellcheck="false"></textarea>
+                </label>
+                <span class="t-micro t-mute">MIN. 40 CHARS <span aria-hidden="true">·</span> WRITTEN BY YOU <span aria-hidden="true">·</span> SHIPS TO LOG</span>
+              </div>
+            </div>
+
+            <div class="seal-validation" id="sealValidation" aria-live="polite">
+              <span class="pip" aria-hidden="true"></span>
+              <span id="sealValidationText">EVIDENCE REQUIRED &middot; NO EVIDENCE = NO SEAL</span>
+            </div>
+
+            <div class="row row--between">
+              <span class="t-micro t-dim">NEXT STAGE: PHASE 1 <span aria-hidden="true">//</span> LA MASTERY</span>
+              <button class="glow-btn glow-btn--lg is-disabled" type="button" id="sealReportBtn" aria-disabled="true" aria-label="Seal calibration and unlock Phase 1">
+                [ SEAL &amp; UNLOCK P1 &rarr; ]
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="page-footer">
+        <span class="t-micro">v0.2.0 // ROUND 0.2 MOCKUP // SETUP + REPORT // 2026-05-18</span>
+        <span class="t-micro t-c">OPERATOR: O.N. // SYSTEM READY</span>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1 — SEAL SETUP (dev-only toggle)
+       ===================================================================== -->
+  <div class="modal-backdrop" id="sealModal" role="dialog" aria-modal="true" aria-labelledby="sealModalTitle" hidden>
+    <div class="hud-frame hud-frame--magenta">
+      <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+      <div class="panel panel--magenta panel--chamfer-md modal-card">
+        <div class="row row--between" style="margin-bottom: 6px;">
+          <h3 class="t-h3 t-m" id="sealModalTitle">SEAL SETUP</h3>
+          <span class="gate-note">CONFIRM &amp; WRITE LOG</span>
+        </div>
+        <p class="t-body t-dim" style="margin-bottom: 6px;">
+          REVIEW EVIDENCE FOR ALL 05 TASKS. ADD COMMIT SHA OR POST URL AND A PARAGRAPH. SEAL IS IRREVERSIBLE.
+        </p>
+
+        <div class="modal-summary" aria-label="Logged evidence summary">
+          <span class="t-label" style="margin-bottom: 6px;">EVIDENCE LOGGED:</span>
+          <div class="row-evidence"><span class="ix">01</span><span>EMAIL UB.EDU &mdash; &quot;sent 2026-05-12, awaiting reply&quot;</span></div>
+          <div class="row-evidence"><span class="ix">02</span><span>PUBLIC REPO &mdash; github.com/oscar/quantum-math-prep</span></div>
+          <div class="row-evidence"><span class="ix">03</span><span>ANNOUNCEMENT &mdash; https://x.com/oscar/status/1925478611220033024</span></div>
+          <div class="row-evidence"><span class="ix">04</span><span>CALENDAR BLOCKS &mdash; cal.google.com/.../quantum-prep-block</span></div>
+          <div class="row-evidence"><span class="ix">05</span><span>QOSF DEFERRED &mdash; tracking issue #4</span></div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field-block">
+            <span class="t-label">COMMIT SHA OR POST URL:</span>
+            <label class="terminal-input" aria-label="Commit SHA or post URL">
+              <input type="text" placeholder=" a91f4dc · or · https://x.com/oscar/status/..." spellcheck="false" autocomplete="off" />
+            </label>
+          </div>
+          <div class="field-block">
+            <span class="t-label">PARAGRAPH (&ge;40 CHARS) FOR THE LOG:</span>
+            <label class="terminal-input terminal-input--multiline" aria-label="Setup seal paragraph">
+              <textarea placeholder=" Setup is sealed. What I committed to · what I'm protecting · why this rhythm." spellcheck="false"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="glow-btn glow-btn--ghost" type="button" data-close="sealModal">[ CANCEL ]</button>
+          <button class="glow-btn" type="button">[ SEAL &amp; PROCEED ]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2 — SHIP COMPOSER (dev-only toggle)
+       ===================================================================== -->
+  <div class="modal-backdrop" id="shipModal" role="dialog" aria-modal="true" aria-labelledby="shipModalTitle" hidden>
+    <div class="hud-frame hud-frame--cyan">
+      <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+      <div class="panel panel--cyan panel--chamfer-md modal-card">
+        <div class="row row--between" style="margin-bottom: 6px;">
+          <h3 class="t-h3 t-c" id="shipModalTitle">SHIP COMPOSER</h3>
+          <span class="t-micro t-c">FORMAT &amp; COPY <span aria-hidden="true">//</span> CONFIRM POSTED</span>
+        </div>
+        <p class="t-body t-dim" style="margin-bottom: 6px;">
+          PRE-FILLED POST TEMPLATE. EDIT IF NEEDED. COPY IN MARKDOWN, POST, OR HTML. CONFIRM SHIPPED URL.
+        </p>
+
+        <div class="ship-template">
+          <span class="tline"><span class="tag-c">// QUANTUM-MATH-PREP</span> <span class="tag-m">·</span> CALIBRATION SEALED</span>
+          <span class="tline">&nbsp;</span>
+          <span class="tline">Calibration done. Verdict: <span class="tag-m">MIXED</span>.</span>
+          <span class="tline">Phase 1 plan: <span class="tag-c">FULL PASS</span>, Ch 7 priority.</span>
+          <span class="tline">Setup sealed last week, calibration sealed today.</span>
+          <span class="tline">&nbsp;</span>
+          <span class="tline">Tally: CLEAN 17 · HOLD 06 · FAIL 04</span>
+          <span class="tline">Treatment: Ch1/3/6 LIGHT · Ch2/5 FULL · Ch7 DEEP <span class="tag-y">[PRIORITY]</span></span>
+          <span class="tline">&nbsp;</span>
+          <span class="tline">Report: <span class="placeholder">[paste url after posting]</span></span>
+        </div>
+
+        <div class="export-row" style="grid-template-columns: repeat(3, 1fr);">
+          <button class="glow-btn glow-btn--secondary" type="button">[ COPY MARKDOWN ]</button>
+          <button class="glow-btn glow-btn--secondary" type="button">[ COPY POST ]</button>
+          <button class="glow-btn glow-btn--secondary" type="button">[ COPY HTML ]</button>
+        </div>
+
+        <div class="posted-row">
+          <label class="terminal-input" aria-label="Posted URL">
+            <input type="text" placeholder=" Posted at: https://..." spellcheck="false" autocomplete="off" />
+          </label>
+          <button class="glow-btn" type="button">[ CONFIRM SHIPPED ]</button>
+        </div>
+
+        <div class="modal-actions">
+          <button class="glow-btn glow-btn--ghost" type="button" data-close="shipModal">[ CLOSE ]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ---------- scanline toggle ---------- */
+    (function () {
+      var btn = document.getElementById('fxToggle');
+      var overlay = document.getElementById('scanlines');
+      var state = document.getElementById('fxState');
+      var on = true;
+      btn.addEventListener('click', function () {
+        on = !on;
+        overlay.style.display = on ? '' : 'none';
+        btn.setAttribute('aria-pressed', String(on));
+        state.textContent = on ? 'ON' : 'OFF';
+      });
+    })();
+
+    /* ---------- section switcher (scroll-to anchors) ---------- */
+    (function () {
+      var tabs = document.querySelectorAll('.tab-btn');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var targetId = tab.getAttribute('data-target');
+          tabs.forEach(function (t) {
+            t.classList.remove('is-active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.add('is-active');
+          tab.setAttribute('aria-selected', 'true');
+          var el = document.getElementById(targetId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    })();
+
+    /* ---------- dev modal toggles ---------- */
+    (function () {
+      function bindToggle(checkboxId, modalId) {
+        var cb = document.getElementById(checkboxId);
+        var modal = document.getElementById(modalId);
+        if (!cb || !modal) return;
+        function setOpen(open) {
+          if (open) {
+            modal.removeAttribute('hidden');
+            modal.classList.add('is-visible');
+          } else {
+            modal.setAttribute('hidden', '');
+            modal.classList.remove('is-visible');
+          }
+        }
+        cb.addEventListener('change', function () { setOpen(cb.checked); });
+        // close-buttons inside modal
+        modal.querySelectorAll('[data-close]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            cb.checked = false;
+            setOpen(false);
+          });
+        });
+        // click-on-backdrop closes
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) {
+            cb.checked = false;
+            setOpen(false);
+          }
+        });
+      }
+      bindToggle('toggleSealModal', 'sealModal');
+      bindToggle('toggleShipModal', 'shipModal');
+
+      // Esc closes any open modal
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        var modals = [
+          { cb: 'toggleSealModal', m: 'sealModal' },
+          { cb: 'toggleShipModal', m: 'shipModal' }
+        ];
+        modals.forEach(function (entry) {
+          var modal = document.getElementById(entry.m);
+          var cb = document.getElementById(entry.cb);
+          if (modal && !modal.hasAttribute('hidden')) {
+            modal.setAttribute('hidden', '');
+            modal.classList.remove('is-visible');
+            if (cb) cb.checked = false;
+          }
+        });
+      });
+    })();
+
+    /* ---------- SEAL gate validation (Report panel) ---------- */
+    (function () {
+      var commitEl = document.getElementById('sealCommitInput');
+      var paraEl = document.getElementById('sealParagraphInput');
+      var btn = document.getElementById('sealReportBtn');
+      var validation = document.getElementById('sealValidation');
+      var validationText = document.getElementById('sealValidationText');
+      if (!commitEl || !paraEl || !btn || !validation) return;
+
+      function paraLen() { return (paraEl.value || '').trim().length; }
+      function commitOk() { return (commitEl.value || '').trim().length > 0; }
+
+      function computeReason() {
+        var paraOk = paraLen() >= 40;
+        var cOk = commitOk();
+        if (!cOk && !paraOk) return 'EVIDENCE REQUIRED · PARAGRAPH ≥ 40 CHARS · COMMIT SHA OR URL';
+        if (!cOk) return 'EVIDENCE REQUIRED · COMMIT SHA OR POST URL';
+        if (!paraOk) return 'EVIDENCE REQUIRED · PARAGRAPH ≥ 40 CHARS (' + paraLen() + '/40)';
+        return '';
+      }
+
+      function update() {
+        var reason = computeReason();
+        var valid = reason === '';
+        if (valid) {
+          btn.classList.remove('is-disabled');
+          btn.classList.add('neon-pulse');
+          btn.removeAttribute('aria-disabled');
+          btn.removeAttribute('disabled');
+          validation.setAttribute('hidden', '');
+        } else {
+          btn.classList.add('is-disabled');
+          btn.classList.remove('neon-pulse');
+          btn.setAttribute('aria-disabled', 'true');
+          validationText.textContent = reason;
+          validation.removeAttribute('hidden');
+        }
+      }
+
+      btn.addEventListener('click', function (e) {
+        if (btn.classList.contains('is-disabled')) {
+          e.preventDefault();
+          return;
+        }
+        console.log('[SEAL] calibration sealed', {
+          commit: commitEl.value.trim(),
+          paragraph: paraEl.value.trim()
+        });
+      });
+
+      commitEl.addEventListener('input', update);
+      paraEl.addEventListener('input', update);
+
+      // Initial state -- invalid, validation line visible, button disabled.
+      update();
+
+      /* ---------- [ DEV: FILL ] populates valid sample content ---------- */
+      var fillCb = document.getElementById('toggleSealFill');
+      if (fillCb) {
+        var sampleCommit = '7f3a9c1';
+        var samplePara = 'Calibration done. Mixed verdict. Ch 7 is the gap; Ch 2 and Ch 5 are rusted but recoverable. Phase 1 leads with Ch 7 deep pass, then full pass on the rusted pair, light pass on the rest.';
+        var savedCommit = '';
+        var savedPara = '';
+        fillCb.addEventListener('change', function () {
+          if (fillCb.checked) {
+            savedCommit = commitEl.value;
+            savedPara = paraEl.value;
+            commitEl.value = sampleCommit;
+            paraEl.value = samplePara;
+          } else {
+            commitEl.value = savedCommit;
+            paraEl.value = savedPara;
+          }
+          update();
+        });
+      }
+    })();
+
+    /* ---------- [ DEV: EMPTY STATE ] toggle for Setup section ---------- */
+    (function () {
+      var cb = document.getElementById('toggleEmptyState');
+      var section = document.getElementById('section-setup');
+      if (!cb || !section) return;
+      cb.addEventListener('change', function () {
+        if (cb.checked) {
+          section.setAttribute('data-empty', '1');
+        } else {
+          section.removeAttribute('data-empty');
+        }
+      });
+    })();
+
+    /* ---------- Task 05 [ SKIP FOR NOW ] -- tag deferred ---------- */
+    (function () {
+      var btn = document.getElementById('task05-skipBtn');
+      var status = document.getElementById('task05-status');
+      var note = document.getElementById('task05-deferredNote');
+      var statusLine = document.getElementById('task05-statusLine');
+      var inputBlock = document.getElementById('task05-inputBlock');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        // Flip status pill to tagged DEFERRED, surface the note, hide the input row.
+        if (status) {
+          status.innerHTML = '▽ DEFERRED';
+          status.setAttribute('aria-label', 'Status: deferred, counts toward seal gate');
+        }
+        if (note) note.removeAttribute('hidden');
+        if (statusLine) statusLine.setAttribute('hidden', '');
+        if (inputBlock) inputBlock.setAttribute('hidden', '');
+        btn.setAttribute('disabled', '');
+        btn.classList.add('is-disabled');
+        console.log('[TASK 05] deferred -- counts toward 05/05 seal gate');
+        // If a counter existed in mockup JS, deferred increments the same as logged.
+      });
+    })();
+
+    /* ---------- clock tick (presentation only) ---------- */
+    (function () {
+      var el = document.getElementById('clock');
+      if (!el) return;
+      function tick() {
+        var d = new Date();
+        var hh = String(d.getHours()).padStart(2, '0');
+        var mm = String(d.getMinutes()).padStart(2, '0');
+        el.textContent = 'T ' + hh + ':' + mm;
+      }
+      tick();
+      setInterval(tick, 30000);
+    })();
+  </script>
+</body>
+</html>

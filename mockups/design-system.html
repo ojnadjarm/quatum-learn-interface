@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>QUANTUM // MATH-PREP — DESIGN SYSTEM</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    /* page-local layout only — design system itself is in shared.css */
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 40px 40px 80px;
+    }
+
+    /* page header */
+    .ds-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--void-5);
+    }
+    .ds-header h1 {
+      margin-bottom: 6px;
+      text-shadow: 0 0 24px rgba(252,238,10,0.25);
+    }
+    .ds-header h1 .slash { color: var(--neon-magenta-500); padding: 0 6px; }
+
+    /* section header rule */
+    .section {
+      margin-top: 56px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .section-head .num {
+      color: var(--neon-yellow-500);
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.16em;
+      padding: 4px 10px;
+      box-shadow: inset 0 0 0 1px var(--neon-yellow-500), var(--glow-y-soft);
+      clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+    }
+    .section-head .line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, var(--void-5), transparent);
+    }
+
+    /* swatch grid */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 14px;
+    }
+    .swatch {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .swatch-chip {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      min-height: 80px;
+      position: relative;
+      box-shadow: inset 0 0 0 1px var(--void-5);
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+    }
+    .swatch-chip[data-bordered]::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed rgba(255,255,255,0.10);
+    }
+    .swatch-meta { display: flex; flex-direction: column; gap: 2px; }
+
+    /* type scale rows */
+    .type-row {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 24px;
+      align-items: baseline;
+      padding: 14px 0;
+      border-bottom: 1px dashed var(--void-4);
+    }
+    .type-row:last-child { border-bottom: 0; }
+    .type-row .tag {
+      color: var(--neon-cyan-500);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* glyph showcase */
+    .glyph-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .glyph-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 24px;
+      background: var(--void-2);
+      box-shadow: var(--panel-inset);
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    }
+    .glyph-sizes {
+      display: flex;
+      align-items: flex-end;
+      gap: 28px;
+    }
+    .glyph-sizes > div {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .glyph-sizes .px-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--ink-700);
+    }
+    .glyph-cell .label {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .glyph-cell--clean .label { color: var(--status-clean-500); }
+    .glyph-cell--hold  .label { color: var(--status-hold-500); }
+    .glyph-cell--fail  .label { color: var(--status-fail-500); }
+
+    /* buttons demo */
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    .btn-cell { display: flex; flex-direction: column; gap: 8px; padding: 18px; background: var(--void-2); box-shadow: var(--panel-inset); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+    .btn-cell .pair { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* panel variants */
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    /* misc rows */
+    .row-block { display: flex; flex-direction: column; gap: 10px; padding: 18px; background: var(--void-2); box-shadow: var(--panel-inset); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+
+    /* fx toggle (top-right) */
+    .fx-toggle {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      z-index: 80;
+    }
+
+    /* glitch demo target */
+    .glitch-target {
+      display: inline-block;
+      cursor: pointer;
+      user-select: none;
+      transition: color var(--t-fast) var(--ease-out);
+    }
+    .glitch-target:hover { color: var(--neon-magenta-500); text-shadow: 0 0 8px rgba(255,42,109,0.55); }
+
+    /* footer */
+    .ds-footer {
+      margin-top: 80px;
+      padding-top: 20px;
+      border-top: 1px solid var(--void-5);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--ink-700);
+    }
+
+    @media (max-width: 1024px) {
+      .glyph-grid, .panel-grid { grid-template-columns: 1fr; }
+      .ds-header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Scan-line overlay (toggleable via FX button) -->
+  <div class="scanlines" id="scanlines" data-scanlines aria-hidden="true"></div>
+
+  <!-- FX toggle -->
+  <button class="glow-btn glow-btn--secondary glow-btn--sm fx-toggle" id="fxToggle" aria-pressed="true">
+    <span aria-hidden="true">[FX:</span>&nbsp;SCANLINES&nbsp;<span id="fxState">ON</span><span aria-hidden="true">]</span>
+  </button>
+
+  <div class="app">
+    <main class="page" role="main">
+
+      <!-- ============================================================ HEADER -->
+      <header class="ds-header">
+        <div>
+          <h1 class="t-h1">QUANTUM<span class="slash">//</span>MATH-PREP</h1>
+          <p class="t-label">DESIGN SYSTEM REFERENCE <span class="caret"></span></p>
+        </div>
+        <div class="stack" style="text-align:right; gap:6px;">
+          <span class="t-micro">OPERATOR: O.N.</span>
+          <span class="t-micro t-c">SYSTEM READY</span>
+          <span class="t-micro t-mute">v0.1.0 — FOUNDATION</span>
+        </div>
+      </header>
+
+      <!-- ============================================================ 01 COLORS -->
+      <section class="section" id="colors">
+        <div class="section-head">
+          <span class="num">01</span>
+          <h2 class="t-h3">COLOR PALETTE</h2>
+          <span class="line"></span>
+        </div>
+
+        <p class="t-label" style="margin-bottom: 10px;">VOID — BACKGROUNDS</p>
+        <div class="swatch-grid" style="margin-bottom: 28px;">
+          <div class="swatch"><div class="swatch-chip" data-bordered style="background:#0A0A0F"></div><div class="swatch-meta"><span class="t-micro t-ink">void.0</span><span class="t-micro t-mute">#0A0A0F</span></div></div>
+          <div class="swatch"><div class="swatch-chip" data-bordered style="background:#0E0E16"></div><div class="swatch-meta"><span class="t-micro t-ink">void.1</span><span class="t-micro t-mute">#0E0E16</span></div></div>
+          <div class="swatch"><div class="swatch-chip" data-bordered style="background:#12121A"></div><div class="swatch-meta"><span class="t-micro t-ink">void.2</span><span class="t-micro t-mute">#12121A</span></div></div>
+          <div class="swatch"><div class="swatch-chip" data-bordered style="background:#1C1C2A"></div><div class="swatch-meta"><span class="t-micro t-ink">void.3</span><span class="t-micro t-mute">#1C1C2A</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#2A2A3A"></div><div class="swatch-meta"><span class="t-micro t-ink">void.4</span><span class="t-micro t-mute">#2A2A3A</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#3A3A4E"></div><div class="swatch-meta"><span class="t-micro t-ink">void.5</span><span class="t-micro t-mute">#3A3A4E</span></div></div>
+        </div>
+
+        <p class="t-label" style="margin-bottom: 10px;">NEON — ACCENTS</p>
+        <div class="swatch-grid" style="margin-bottom: 28px;">
+          <div class="swatch"><div class="swatch-chip" style="background:#FFF89A; box-shadow: inset 0 0 0 1px #FFF89A, 0 0 16px rgba(252,238,10,0.25);"></div><div class="swatch-meta"><span class="t-micro t-ink">neon.yellow.300</span><span class="t-micro t-mute">#FFF89A</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#FFF45A; box-shadow: inset 0 0 0 1px #FFF45A, 0 0 16px rgba(252,238,10,0.35);"></div><div class="swatch-meta"><span class="t-micro t-ink">neon.yellow.400</span><span class="t-micro t-mute">#FFF45A</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#FCEE0A; box-shadow: inset 0 0 0 1px #FCEE0A, 0 0 22px rgba(252,238,10,0.65);"></div><div class="swatch-meta"><span class="t-micro t-ink">neon.yellow.500</span><span class="t-micro t-mute">#FCEE0A</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#7FF1FA; box-shadow: inset 0 0 0 1px #7FF1FA, 0 0 16px rgba(5,217,232,0.25);"></div><div class="swatch-meta"><span class="t-micro t-ink">neon.cyan.300</span><span class="t-micro t-mute">#7FF1FA</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#3FE8F5; box-shadow: inset 0 0 0 1px #3FE8F5, 0 0 16px rgba(5,217,232,0.35);"></div><div class="swatch-meta"><span class="t-micro t-ink">neon.cyan.400</span><span class="t-micro t-mute">#3FE8F5</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#05D9E8; box-shadow: inset 0 0 0 1px #05D9E8, 0 0 22px rgba(5,217,232,0.65);"></div><div class="swatch-meta"><span class="t-micro t-ink">neon.cyan.500</span><span class="t-micro t-mute">#05D9E8</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#FF8AB1; box-shadow: inset 0 0 0 1px #FF8AB1, 0 0 16px rgba(255,42,109,0.25);"></div><div class="swatch-meta"><span class="t-micro t-ink">neon.magenta.300</span><span class="t-micro t-mute">#FF8AB1</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#FF5A8C; box-shadow: inset 0 0 0 1px #FF5A8C, 0 0 16px rgba(255,42,109,0.35);"></div><div class="swatch-meta"><span class="t-micro t-ink">neon.magenta.400</span><span class="t-micro t-mute">#FF5A8C</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#FF2A6D; box-shadow: inset 0 0 0 1px #FF2A6D, 0 0 22px rgba(255,42,109,0.65);"></div><div class="swatch-meta"><span class="t-micro t-ink">neon.magenta.500</span><span class="t-micro t-mute">#FF2A6D</span></div></div>
+        </div>
+
+        <p class="t-label" style="margin-bottom: 10px;">STATUS — TRIPLE-CODED</p>
+        <div class="swatch-grid" style="margin-bottom: 28px;">
+          <div class="swatch"><div class="swatch-chip" style="background:#66FFB8; box-shadow: inset 0 0 0 1px #66FFB8, 0 0 16px rgba(0,255,136,0.25);"></div><div class="swatch-meta"><span class="t-micro t-ink">status.clean.300</span><span class="t-micro t-mute">#66FFB8</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#00FF88; box-shadow: inset 0 0 0 1px #00FF88, 0 0 20px rgba(0,255,136,0.55);"></div><div class="swatch-meta"><span class="t-micro t-ink">status.clean.500</span><span class="t-micro t-mute">#00FF88</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#FFF89A; box-shadow: inset 0 0 0 1px #FFF89A, 0 0 16px rgba(252,238,10,0.25);"></div><div class="swatch-meta"><span class="t-micro t-ink">status.hold.300</span><span class="t-micro t-mute">#FFF89A</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#FCEE0A; box-shadow: inset 0 0 0 1px #FCEE0A, 0 0 20px rgba(252,238,10,0.55);"></div><div class="swatch-meta"><span class="t-micro t-ink">status.hold.500</span><span class="t-micro t-mute">#FCEE0A</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#FF7A99; box-shadow: inset 0 0 0 1px #FF7A99, 0 0 16px rgba(255,51,102,0.25);"></div><div class="swatch-meta"><span class="t-micro t-ink">status.fail.300</span><span class="t-micro t-mute">#FF7A99</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#FF3366; box-shadow: inset 0 0 0 1px #FF3366, 0 0 20px rgba(255,51,102,0.55);"></div><div class="swatch-meta"><span class="t-micro t-ink">status.fail.500</span><span class="t-micro t-mute">#FF3366</span></div></div>
+        </div>
+
+        <p class="t-label" style="margin-bottom: 10px;">INK — TEXT</p>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch-chip" style="background:#F5F5FA"></div><div class="swatch-meta"><span class="t-micro t-ink">ink.100</span><span class="t-micro t-mute">#F5F5FA</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#E0E0E0"></div><div class="swatch-meta"><span class="t-micro t-ink">ink.300</span><span class="t-micro t-mute">#E0E0E0</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#A0A0B5"></div><div class="swatch-meta"><span class="t-micro t-ink">ink.500</span><span class="t-micro t-mute">#A0A0B5</span></div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:#6E6E85"></div><div class="swatch-meta"><span class="t-micro t-ink">ink.700</span><span class="t-micro t-mute">#6E6E85</span></div></div>
+          <div class="swatch"><div class="swatch-chip" data-bordered style="background:#0A0A0F"></div><div class="swatch-meta"><span class="t-micro t-ink">ink.900</span><span class="t-micro t-mute">#0A0A0F</span></div></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 02 TYPE -->
+      <section class="section" id="type">
+        <div class="section-head">
+          <span class="num">02</span>
+          <h2 class="t-h3">TYPE SCALE</h2>
+          <span class="line"></span>
+        </div>
+
+        <div class="type-row">
+          <span class="tag">.t-hero</span>
+          <span class="t-hero">QUANTUM // PREP</span>
+        </div>
+        <div class="type-row">
+          <span class="tag">.t-h1</span>
+          <span class="t-h1">CALIBRATION PROTOCOL</span>
+        </div>
+        <div class="type-row">
+          <span class="tag">.t-h2</span>
+          <span class="t-h2">AXLER CH 5 — EIGENVALUES</span>
+        </div>
+        <div class="type-row">
+          <span class="tag">.t-h3</span>
+          <span class="t-h3">EXERCISE 5.B.3</span>
+        </div>
+        <div class="type-row">
+          <span class="tag">.t-label</span>
+          <span class="t-label">SECTION HEADER</span>
+        </div>
+        <div class="type-row">
+          <span class="tag">.t-body</span>
+          <span class="t-body">Show that the operator T is diagonalizable iff the algebraic and geometric multiplicities agree for every eigenvalue.</span>
+        </div>
+        <div class="type-row">
+          <span class="tag">.t-data</span>
+          <span class="t-data">47:12 / 90:00 — CLEAN 04 · HOLD 02 · FAIL 01</span>
+        </div>
+        <div class="type-row">
+          <span class="tag">.t-micro</span>
+          <span class="t-micro">LAST SEAL // 2026-05-17 06:42</span>
+        </div>
+      </section>
+
+      <!-- ============================================================ 03 GLYPHS -->
+      <section class="section" id="glyphs">
+        <div class="section-head">
+          <span class="num">03</span>
+          <h2 class="t-h3">STATUS GLYPHS</h2>
+          <span class="line"></span>
+        </div>
+        <p class="t-body t-dim" style="margin-bottom: 20px; max-width: 720px;">
+          Hex frame + distinctive interior symbol. Triple-coded: shape + color + label. Hex outer = canonical CP2077 motif; interior symbol carries shape distinction so they survive grayscale and colorblind viewing. 24×24 viewBox, regular vertex-up hexagon, radius 11 from center (12,12).
+        </p>
+
+        <div class="glyph-grid">
+          <!-- CLEAN -->
+          <div class="glyph-cell glyph-cell--clean">
+            <div class="glyph-sizes">
+              <div>
+                <span class="glyph glyph--clean" role="img" aria-label="Cleared">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2" />
+                    <path d="M9.5 7.5 L16 12 L9.5 16.5 Z" fill="currentColor" stroke="currentColor" stroke-width="1" />
+                  </svg>
+                </span>
+                <span class="px-label">24</span>
+              </div>
+              <div>
+                <span class="glyph glyph--clean glyph--lg" role="img" aria-label="Cleared">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2" />
+                    <path d="M9.5 7.5 L16 12 L9.5 16.5 Z" fill="currentColor" stroke="currentColor" stroke-width="1" />
+                  </svg>
+                </span>
+                <span class="px-label">48</span>
+              </div>
+              <div>
+                <span class="glyph glyph--clean glyph--xl" role="img" aria-label="Cleared">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2" />
+                    <path d="M9.5 7.5 L16 12 L9.5 16.5 Z" fill="currentColor" stroke="currentColor" stroke-width="1" />
+                  </svg>
+                </span>
+                <span class="px-label">96</span>
+              </div>
+            </div>
+            <span class="label">CLEAN</span>
+            <span class="t-micro t-mute">#00FF88 · CHEVRON · KEY [1]</span>
+          </div>
+
+          <!-- HOLD -->
+          <div class="glyph-cell glyph-cell--hold">
+            <div class="glyph-sizes">
+              <div>
+                <span class="glyph glyph--hold" role="img" aria-label="Hold — needs review">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2" />
+                    <line x1="7" y1="9.5"  x2="17" y2="9.5"  stroke-width="2" />
+                    <line x1="7" y1="12"   x2="17" y2="12"   stroke-width="2" />
+                    <line x1="7" y1="14.5" x2="17" y2="14.5" stroke-width="2" />
+                  </svg>
+                </span>
+                <span class="px-label">24</span>
+              </div>
+              <div>
+                <span class="glyph glyph--hold glyph--lg" role="img" aria-label="Hold — needs review">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2" />
+                    <line x1="7" y1="9.5"  x2="17" y2="9.5"  stroke-width="2" />
+                    <line x1="7" y1="12"   x2="17" y2="12"   stroke-width="2" />
+                    <line x1="7" y1="14.5" x2="17" y2="14.5" stroke-width="2" />
+                  </svg>
+                </span>
+                <span class="px-label">48</span>
+              </div>
+              <div>
+                <span class="glyph glyph--hold glyph--xl" role="img" aria-label="Hold — needs review">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2" />
+                    <line x1="7" y1="9.5"  x2="17" y2="9.5"  stroke-width="2" />
+                    <line x1="7" y1="12"   x2="17" y2="12"   stroke-width="2" />
+                    <line x1="7" y1="14.5" x2="17" y2="14.5" stroke-width="2" />
+                  </svg>
+                </span>
+                <span class="px-label">96</span>
+              </div>
+            </div>
+            <span class="label">HOLD</span>
+            <span class="t-micro t-mute">#FCEE0A · THREE-BAR · KEY [2]</span>
+          </div>
+
+          <!-- FAIL -->
+          <div class="glyph-cell glyph-cell--fail">
+            <div class="glyph-sizes">
+              <div>
+                <span class="glyph glyph--fail" role="img" aria-label="Failed — needs work">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2" />
+                    <line x1="8.25" y1="8.25"  x2="15.75" y2="15.75" stroke-width="2.25" />
+                    <line x1="15.75" y1="8.25" x2="8.25"  y2="15.75" stroke-width="2.25" />
+                  </svg>
+                </span>
+                <span class="px-label">24</span>
+              </div>
+              <div>
+                <span class="glyph glyph--fail glyph--lg" role="img" aria-label="Failed — needs work">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2" />
+                    <line x1="8.25" y1="8.25"  x2="15.75" y2="15.75" stroke-width="2.25" />
+                    <line x1="15.75" y1="8.25" x2="8.25"  y2="15.75" stroke-width="2.25" />
+                  </svg>
+                </span>
+                <span class="px-label">48</span>
+              </div>
+              <div>
+                <span class="glyph glyph--fail glyph--xl" role="img" aria-label="Failed — needs work">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <polygon points="12,1 21.5,6.5 21.5,17.5 12,23 2.5,17.5 2.5,6.5" stroke-width="2" />
+                    <line x1="8.25" y1="8.25"  x2="15.75" y2="15.75" stroke-width="2.25" />
+                    <line x1="15.75" y1="8.25" x2="8.25"  y2="15.75" stroke-width="2.25" />
+                  </svg>
+                </span>
+                <span class="px-label">96</span>
+              </div>
+            </div>
+            <span class="label">FAIL</span>
+            <span class="t-micro t-mute">#FF3366 · CROSS · KEY [3]</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 04 BUTTONS -->
+      <section class="section" id="buttons">
+        <div class="section-head">
+          <span class="num">04</span>
+          <h2 class="t-h3">BUTTONS</h2>
+          <span class="line"></span>
+        </div>
+        <div class="btn-row">
+          <div class="btn-cell">
+            <span class="t-label">PRIMARY — yellow fill, neon halo</span>
+            <div class="pair">
+              <button class="glow-btn" type="button">SEAL &amp; UNLOCK</button>
+              <button class="glow-btn" type="button" style="background:var(--neon-yellow-400); box-shadow: var(--glow-y-bold);">SEAL &amp; UNLOCK</button>
+            </div>
+            <span class="t-micro t-mute">idle · hover</span>
+          </div>
+          <div class="btn-cell">
+            <span class="t-label">SECONDARY — cyan outline</span>
+            <div class="pair">
+              <button class="glow-btn glow-btn--secondary" type="button">VIEW LOG</button>
+              <button class="glow-btn glow-btn--secondary" type="button" style="background: rgba(5,217,232,0.10); box-shadow: inset 0 0 0 1.5px var(--neon-cyan-400), var(--glow-c);">VIEW LOG</button>
+            </div>
+            <span class="t-micro t-mute">idle · hover</span>
+          </div>
+          <div class="btn-cell">
+            <span class="t-label">DESTRUCTIVE — red outline</span>
+            <div class="pair">
+              <button class="glow-btn glow-btn--destructive" type="button">ABORT SESSION</button>
+              <button class="glow-btn glow-btn--destructive" type="button" style="background: rgba(255,51,102,0.10); box-shadow: inset 0 0 0 1.5px var(--status-fail-300), 0 0 18px rgba(255,51,102,0.75);">ABORT SESSION</button>
+            </div>
+            <span class="t-micro t-mute">idle · hover</span>
+          </div>
+          <div class="btn-cell">
+            <span class="t-label">GHOST — minimal</span>
+            <div class="pair">
+              <button class="glow-btn glow-btn--ghost" type="button">SKIP</button>
+              <button class="glow-btn glow-btn--ghost" type="button" style="background: var(--void-3); color: var(--ink-100); box-shadow: inset 0 0 0 1px var(--void-5), var(--glow-y-soft);">SKIP</button>
+            </div>
+            <span class="t-micro t-mute">idle · hover</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 05 PANELS -->
+      <section class="section" id="panels">
+        <div class="section-head">
+          <span class="num">05</span>
+          <h2 class="t-h3">PANELS &amp; HUD FRAMES</h2>
+          <span class="line"></span>
+        </div>
+
+        <div class="panel-grid">
+          <div class="hud-frame">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--chamfer-md">
+              <p class="t-label" style="margin-bottom:8px;">DEFAULT // YELLOW</p>
+              <p class="t-h3" style="margin-bottom:6px;">SETUP</p>
+              <p class="t-body t-dim">5 admin tasks. Seal required to advance.</p>
+              <hr class="divider" style="margin: 14px 0;">
+              <div class="row row--between">
+                <span class="t-micro">PROGRESS</span>
+                <span class="t-data t-y">03/05</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-frame hud-frame--cyan">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--cyan panel--chamfer-md">
+              <p class="t-label t-c" style="margin-bottom:8px;">INFO // CYAN</p>
+              <p class="t-h3" style="margin-bottom:6px;">CALIBRATION</p>
+              <p class="t-body t-dim">4-step protocol. Tag, seal, unlock Phase 1.</p>
+              <hr class="divider" style="margin: 14px 0;">
+              <div class="row row--between">
+                <span class="t-micro">STATUS</span>
+                <span class="status-pill status-pill--open">OPEN</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-frame hud-frame--magenta">
+            <span class="br-tl"></span><span class="br-tr"></span><span class="br-bl"></span><span class="br-br"></span>
+            <div class="panel panel--magenta panel--chamfer-md">
+              <p class="t-label t-m" style="margin-bottom:8px;">ACTIVE // MAGENTA</p>
+              <p class="t-h3" style="margin-bottom:6px;">SHIP QUEUE</p>
+              <p class="t-body t-dim">Two clicks awaiting public log.</p>
+              <hr class="divider" style="margin: 14px 0;">
+              <div class="row row--between">
+                <span class="t-micro">PENDING</span>
+                <span class="t-data t-m">02</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 06 PROGRESS -->
+      <section class="section" id="progress">
+        <div class="section-head">
+          <span class="num">06</span>
+          <h2 class="t-h3">SEGMENTED PROGRESS</h2>
+          <span class="line"></span>
+        </div>
+
+        <div class="row-block">
+          <div class="row row--between"><span class="t-label">0%</span><span class="t-data">00/15</span></div>
+          <div class="segmented-bar" id="bar-0"></div>
+
+          <div class="row row--between" style="margin-top:12px;"><span class="t-label">33%</span><span class="t-data">05/15</span></div>
+          <div class="segmented-bar" id="bar-33"></div>
+
+          <div class="row row--between" style="margin-top:12px;"><span class="t-label">67%</span><span class="t-data">10/15</span></div>
+          <div class="segmented-bar" id="bar-67"></div>
+
+          <div class="row row--between" style="margin-top:12px;"><span class="t-label">100%</span><span class="t-data">15/15</span></div>
+          <div class="segmented-bar" id="bar-100"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 07 INPUT -->
+      <section class="section" id="input">
+        <div class="section-head">
+          <span class="num">07</span>
+          <h2 class="t-h3">TERMINAL INPUT</h2>
+          <span class="line"></span>
+        </div>
+
+        <div class="row-block">
+          <span class="t-label">JUMP TO EXERCISE</span>
+          <label class="terminal-input">
+            <input type="text" placeholder=" _AXLER_CH:5_EX:3" spellcheck="false" autocomplete="off" />
+          </label>
+          <span class="t-micro t-mute">CYAN PROMPT · CARET BLINKS ON FOCUS · GLOW BORDER WHEN ACTIVE</span>
+        </div>
+      </section>
+
+      <!-- ============================================================ 08 STATUS PILLS -->
+      <section class="section" id="pills">
+        <div class="section-head">
+          <span class="num">08</span>
+          <h2 class="t-h3">STATUS PILLS</h2>
+          <span class="line"></span>
+        </div>
+
+        <div class="row-block">
+          <div class="row row--wrap" style="gap: 14px;">
+            <span class="status-pill status-pill--logged">LOGGED</span>
+            <span class="status-pill status-pill--open">OPEN</span>
+            <span class="status-pill status-pill--locked">LOCKED</span>
+            <span class="status-pill status-pill--active">ACTIVE</span>
+          </div>
+          <span class="t-micro t-mute" style="margin-top:8px;">ACTIVE has neon-pulse · LOCKED is the only one without color (gray dim by spec)</span>
+        </div>
+      </section>
+
+      <!-- ============================================================ 09 KEYBOARD -->
+      <section class="section" id="keys">
+        <div class="section-head">
+          <span class="num">09</span>
+          <h2 class="t-h3">KEYBOARD CHIPS</h2>
+          <span class="line"></span>
+        </div>
+
+        <div class="row-block">
+          <div class="row" style="gap: 10px;">
+            <span class="kbd kbd--y">1</span>
+            <span class="kbd kbd--y">2</span>
+            <span class="kbd kbd--y">3</span>
+            <span class="kbd">Enter</span>
+            <span class="kbd kbd--m">Esc</span>
+          </div>
+          <span class="t-micro t-mute" style="margin-top:8px;">1/2/3 → tag CLEAN / HOLD / FAIL · ENTER → confirm · ESC → abort</span>
+        </div>
+      </section>
+
+      <!-- ============================================================ 10 GLITCH -->
+      <section class="section" id="glitch">
+        <div class="section-head">
+          <span class="num">10</span>
+          <h2 class="t-h3">GLITCH TRANSITION</h2>
+          <span class="line"></span>
+        </div>
+
+        <div class="row-block">
+          <span class="t-label">HOVER TO TRIGGER · 280ms · steps(8)</span>
+          <span class="t-h2 glitch-target" id="glitchTarget">CLEAN. NEXT.</span>
+          <span class="t-micro t-mute">Fires on: route change · status-glyph press · SEAL success. Never on hover in production — never on idle.</span>
+        </div>
+      </section>
+
+      <!-- ============================================================ 11 PULSE -->
+      <section class="section" id="pulse">
+        <div class="section-head">
+          <span class="num">11</span>
+          <h2 class="t-h3">NEON PULSE</h2>
+          <span class="line"></span>
+        </div>
+
+        <div class="row-block">
+          <span class="t-label">PRIMARY CTA — ONE PER SCREEN MAX</span>
+          <div class="row">
+            <button class="glow-btn neon-pulse" type="button">⏵ RESUME CH 6 — 47:12</button>
+          </div>
+          <span class="t-micro t-mute">1.8s ease-in-out infinite · box-shadow oscillation · paused by prefers-reduced-motion</span>
+        </div>
+      </section>
+
+      <!-- ============================================================ FOOTER -->
+      <footer class="ds-footer">
+        <span class="t-micro">v0.1.0 // FOUNDATION SEALED // 2026-05-18</span>
+        <span class="t-micro t-c">OPERATOR: O.N. // SYSTEM READY</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // ---------- scanline FX toggle ----------
+    (function () {
+      const btn = document.getElementById('fxToggle');
+      const overlay = document.getElementById('scanlines');
+      const state = document.getElementById('fxState');
+      let on = true;
+      btn.addEventListener('click', function () {
+        on = !on;
+        overlay.style.display = on ? '' : 'none';
+        btn.setAttribute('aria-pressed', String(on));
+        state.textContent = on ? 'ON' : 'OFF';
+      });
+    })();
+
+    // ---------- segmented progress fillers ----------
+    (function () {
+      function fill(elId, filledCount, total) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        for (let i = 0; i < total; i++) {
+          const s = document.createElement('span');
+          s.className = 'seg' + (i < filledCount ? ' is-filled' : '');
+          el.appendChild(s);
+        }
+      }
+      fill('bar-0',   0,  15);
+      fill('bar-33',  5,  15);
+      fill('bar-67',  10, 15);
+      fill('bar-100', 15, 15);
+    })();
+
+    // ---------- glitch re-trigger on hover ----------
+    (function () {
+      const t = document.getElementById('glitchTarget');
+      t.addEventListener('mouseenter', function () {
+        t.classList.remove('glitch-once');
+        // force reflow so animation restarts
+        // eslint-disable-next-line no-unused-expressions
+        void t.offsetWidth;
+        t.classList.add('glitch-once');
+      });
+      t.addEventListener('animationend', function () {
+        t.classList.remove('glitch-once');
+      });
+    })();
+  </script>
+</body>
+</html>

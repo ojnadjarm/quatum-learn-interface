@@ -1,0 +1,196 @@
+/* =============================================================================
+   QUANTUM // MATH-PREP — GLOBAL STYLESHEET
+   Cyberpunk 2077 HUD design system.
+   Source of truth: docs/PLAN.md § "Design system" + mockups/shared.css.
+   Import order matters: fonts first, then Tailwind layers, then HUD CSS.
+   ============================================================================= */
+
+/* All @import rules MUST precede other statements (CSS spec).
+   fonts.css = self-hosted @fontsource; hud.css = HUD primitives + keyframes;
+   katex.min.css = KaTeX base (bundled, no CDN); katex-overrides.css = neon
+   palette layered on top of the base math styles. */
+@import "./fonts.css";
+@import "./hud.css";
+@import "katex/dist/katex.min.css";
+@import "./katex-overrides.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* -----------------------------------------------------------------------------
+   DESIGN TOKENS — CSS custom properties.
+   Tailwind carries these to utility classes; the vars below carry the SAME
+   palette to non-Tailwind surfaces (SVG glyphs, Canvas, D3/Plotly/R3F viz).
+   ----------------------------------------------------------------------------- */
+:root {
+  --void-0: #0a0a0f;
+  --void-1: #0e0e16;
+  --void-2: #12121a;
+  --void-3: #1c1c2a;
+  --void-4: #2a2a3a;
+  --void-5: #3a3a4e;
+
+  --neon-yellow-300: #fff89a;
+  --neon-yellow-400: #fff45a;
+  --neon-yellow-500: #fcee0a;
+  --neon-cyan-300: #7ff1fa;
+  --neon-cyan-400: #3fe8f5;
+  --neon-cyan-500: #05d9e8;
+  --neon-magenta-300: #ff8ab1;
+  --neon-magenta-400: #ff5a8c;
+  --neon-magenta-500: #ff2a6d;
+
+  --status-clean-300: #66ffb8;
+  --status-clean-500: #00ff88;
+  --status-hold-300: #fff89a;
+  --status-hold-500: #fcee0a;
+  --status-fail-300: #ff7a99;
+  --status-fail-500: #ff3366;
+
+  --ink-100: #f5f5fa;
+  --ink-300: #e0e0e0;
+  --ink-500: #a0a0b5;
+  --ink-700: #6e6e85;
+  --ink-900: #0a0a0f;
+
+  --glow-y: 0 0 16px rgba(252, 238, 10, 0.55);
+  --glow-y-soft: 0 0 8px rgba(252, 238, 10, 0.3);
+  --glow-y-bold: 0 0 22px rgba(252, 238, 10, 0.85);
+  --glow-c: 0 0 14px rgba(5, 217, 232, 0.55);
+  --glow-c-soft: 0 0 8px rgba(5, 217, 232, 0.3);
+  --glow-m: 0 0 14px rgba(255, 42, 109, 0.55);
+  --glow-m-soft: 0 0 8px rgba(255, 42, 109, 0.3);
+  --glow-clean: 0 0 12px rgba(0, 255, 136, 0.55);
+  --glow-hold: 0 0 12px rgba(252, 238, 10, 0.55);
+  --glow-fail: 0 0 12px rgba(255, 51, 102, 0.55);
+
+  --panel-inset: inset 0 0 0 1px rgba(252, 238, 10, 0.1);
+  --panel-inset-strong: inset 0 0 0 1px rgba(252, 238, 10, 0.35);
+  --panel-inset-cyan: inset 0 0 0 1px rgba(5, 217, 232, 0.18);
+  --panel-inset-magenta: inset 0 0 0 1px rgba(255, 42, 109, 0.18);
+  --focus-ring: 0 0 0 2px var(--neon-cyan-500), 0 0 14px rgba(5, 217, 232, 0.55);
+
+  --t-fast: 120ms;
+  --t-med: 220ms;
+  --t-slow: 380ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* -----------------------------------------------------------------------------
+   BASE
+   ----------------------------------------------------------------------------- */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--void-0);
+    color: var(--ink-300);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+      monospace;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 1.57;
+    font-variant-numeric: tabular-nums slashed-zero;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: geometricPrecision;
+  }
+
+  /* Ambient holographic gradient layer. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(
+        1200px 800px at 12% -10%,
+        rgba(5, 217, 232, 0.06),
+        transparent 60%
+      ),
+      radial-gradient(
+        1000px 700px at 95% 110%,
+        rgba(255, 42, 109, 0.05),
+        transparent 60%
+      ),
+      radial-gradient(
+        700px 500px at 50% 50%,
+        rgba(252, 238, 10, 0.025),
+        transparent 65%
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  a {
+    color: var(--neon-cyan-500);
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+
+  ::selection {
+    background: var(--neon-magenta-500);
+    color: var(--ink-900);
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   PREFERS-REDUCED-MOTION — load-bearing accessibility override.
+   Kills every animation/transition; viz + scanlines fall back to static.
+   ----------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .scanlines,
+  [data-scanlines] {
+    background-image: none !important;
+    animation: none !important;
+  }
+
+  .glitch-once {
+    animation: none !important;
+    opacity: 1;
+  }
+
+  .neon-pulse {
+    animation: none !important;
+  }
+}

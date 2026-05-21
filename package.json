@@ -1,0 +1,51 @@
+{
+  "name": "quantum-math-prep",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Local-only Cyberpunk-2077-HUD study console for a 210-hour quantum math prep plan.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest",
+    "lint": "biome check .",
+    "format": "biome format --write ."
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.1.0",
+    "@fontsource/orbitron": "^5.1.0",
+    "@phosphor-icons/react": "^2.1.7",
+    "framer-motion": "^11.11.17",
+    "katex": "^0.16.11",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-katex": "^3.0.1",
+    "react-router-dom": "^6.28.0",
+    "zustand": "^4.5.5"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@react-three/drei": "^9.114.3",
+    "@react-three/fiber": "^8.17.10",
+    "@testing-library/react": "^16.0.1",
+    "@types/d3": "^7.4.3",
+    "@types/katex": "^0.16.7",
+    "@types/node": "^22.9.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.169.0",
+    "@vitejs/plugin-react": "^4.3.3",
+    "autoprefixer": "^10.4.20",
+    "d3": "^7.9.0",
+    "jsdom": "^25.0.1",
+    "plotly.js-basic-dist": "^2.35.2",
+    "postcss": "^8.4.49",
+    "react-plotly.js": "^2.6.0",
+    "tailwindcss": "^3.4.14",
+    "three": "^0.169.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.4"
+  }
+}
